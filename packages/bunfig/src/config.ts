@@ -17,7 +17,7 @@ import { getPackageVersion } from './version' with { type: 'macro' }
 const version: string = getPackageVersion()
 import { ConfigLoadError, ConfigNotFoundError, ConfigValidationError, ErrorFactory } from './errors'
 import { EnvProcessor } from './services/env-processor'
-import { isMissingConfigPath } from './services/config-files'
+import { isMissingConfigPath } from './missing-path'
 import { ConfigFileLoader } from './services/file-loader'
 import { ConfigValidator } from './services/validator'
 import { deepMergeWithArrayStrategy } from './utils'

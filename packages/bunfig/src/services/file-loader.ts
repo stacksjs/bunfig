@@ -2,10 +2,11 @@ import type { ArrayMergeStrategy, ConfigSource } from '../types'
 import { existsSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { globalCache, globalPerformanceMonitor } from '../cache'
-import { CONFIG_FILE_EXTENSIONS, getConfigNamePatterns, getConfigPaths } from '../discovery'
+import { CONFIG_FILE_EXTENSIONS, getConfigNamePatterns, getConfigPaths, withoutMissingFiles } from '../discovery'
 import { ConfigLoadError, ErrorFactory, withErrorRecovery } from '../errors'
+import { isMissingConfigPath } from '../missing-path'
 import { deepMergeWithArrayStrategy } from '../utils'
-import { importFreshConfiguration, isMissingConfigPath } from './config-files'
+import { importFreshConfiguration } from './config-files'
 
 /**
  * File loading options
@@ -149,7 +150,7 @@ export class ConfigFileLoader {
     defaultConfig: T,
     options: FileLoadOptions = {},
   ): Promise<{ config: T, source: ConfigSource } | null> {
-    for (const configPath of configPaths) {
+    for (const configPath of withoutMissingFiles(configPaths)) {
       try {
         const result = await this.loadFromPath(configPath, defaultConfig, options)
         if (result) {

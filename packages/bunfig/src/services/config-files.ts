@@ -6,12 +6,6 @@ const configurationRequire = createRequire(import.meta.url)
 const pendingImports = new Map<string, Promise<void>>()
 const rejectedImports = new Set<string>()
 
-/** Only a missing path is an optional discovery miss. */
-export function isMissingConfigPath(error: unknown): boolean {
-  return error instanceof Error && 'code' in error
-    && (error.code === 'ENOENT' || error.code === 'ENOTDIR')
-}
-
 /** Read current module contents even across same-millisecond loads and loader instances. */
 export async function importFreshConfiguration(path: string): Promise<Record<string, unknown>> {
   const canonicalPath = realpathSync(path)

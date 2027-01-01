@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
@@ -10,6 +10,7 @@ import {
   getLocalConfigDirectories,
   getLocalConfigPaths,
   hasLocalConfig,
+  withoutMissingFiles,
 } from '../src/discovery'
 
 const temporaryDirectories: string[] = []
@@ -153,5 +154,36 @@ describe('config discovery', () => {
     writeFileSync(nestedPath, 'export default {}')
 
     expect(findLocalConfig({ name: 'crosswind', cwd })).toBe(rootPath)
+  })
+
+  it('keeps only the candidates a listing of their folder has, in order', () => {
+    const cwd = temporaryDirectory()
+    mkdirSync(join(cwd, 'config'))
+    writeFileSync(join(cwd, 'config', 'app.ts'), '')
+    writeFileSync(join(cwd, 'app.config.json'), '{}')
+    expect(withoutMissingFiles(getLocalConfigPaths({ name: 'app', cwd }))).toEqual([
+      join(cwd, 'app.config.json'),
+      join(cwd, 'config', 'app.ts'),
+    ])
+    expect(withoutMissingFiles([join(cwd, 'nowhere', 'app.ts'), join(cwd, 'app.config.json', 'app.ts')])).toEqual([])
+  })
+
+  it('finds a file whose name differs only in case where the file system does', () => {
+    const cwd = temporaryDirectory()
+    writeFileSync(join(cwd, 'App.Config.ts'), '')
+    const path = join(cwd, 'app.config.ts')
+    expect(findLocalConfig({ name: 'app', cwd })).toBe(existsSync(path) ? path : null)
+  })
+
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('still tries each name in a folder that cannot be listed', () => {
+    const cwd = temporaryDirectory()
+    writeFileSync(join(cwd, 'app.config.ts'), '')
+    chmodSync(cwd, 0o300)
+    try { expect(findLocalConfig({ name: 'app', cwd })).toBe(join(cwd, 'app.config.ts')) }
+    finally { chmodSync(cwd, 0o700) }
+  })
+
+  it('resolves names with folders of their own', () => {
+    expect(getConfigPaths({ name: '../shared/app', directory: '/project/one' })).toContain('/project/shared/app.ts')
   })
 })

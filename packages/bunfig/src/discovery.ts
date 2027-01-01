@@ -1,6 +1,7 @@
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readdirSync } from 'node:fs'
+import { basename, dirname, join, resolve } from 'node:path'
 import process from 'node:process'
+import { isMissingConfigPath } from './missing-path'
 
 /** File extensions supported by bunfig, in discovery priority order. */
 export const CONFIG_FILE_EXTENSIONS = [
@@ -65,10 +66,38 @@ export function getConfigNamePatterns(options: ConfigNameOptions = {}): string[]
  * Generate every supported config path for one directory.
  */
 export function getConfigPaths(options: ConfigPathOptions): string[] {
-  const patterns = getConfigNamePatterns(options)
-  return patterns.flatMap(pattern => CONFIG_FILE_EXTENSIONS.map(extension =>
-    resolve(options.directory, `${pattern}${extension}`),
-  ))
+  const directory = resolve(options.directory)
+  const prefix = join(directory, '/')
+  return getConfigNamePatterns(options).flatMap((pattern) => {
+    // Only a name with folders of its own has anything left to resolve.
+    const stem = /[\\/]/.test(pattern) ? resolve(directory, pattern) : prefix + pattern
+    return CONFIG_FILE_EXTENSIONS.map(extension => `${stem}${extension}`)
+  })
+}
+
+/** File systems may fold case and Unicode form, so a name is compared without either. */
+const foldName = (name: string): string => name.normalize('NFC').toLowerCase()
+
+/**
+ * Leave out the candidates whose folder has no such file.
+ *
+ * Discovery has dozens of candidates per folder and rarely more than one file,
+ * so each folder is listed once instead of asking for every name in it. A
+ * candidate stays when its folder cannot be listed for any reason other than
+ * being absent, or when its name may match: the caller still has to open it.
+ */
+export function withoutMissingFiles(candidates: readonly string[]): string[] {
+  const listings = new Map<string, ReadonlySet<string> | null>()
+  return candidates.filter((candidate) => {
+    const directory = dirname(candidate)
+    let names = listings.get(directory)
+    if (names === undefined) {
+      try { names = new Set(readdirSync(directory).map(foldName)) }
+      catch (error) { names = isMissingConfigPath(error) ? new Set() : null }
+      listings.set(directory, names)
+    }
+    return names === null || names.has(foldName(basename(candidate)))
+  })
 }
 
 /**
@@ -103,7 +132,7 @@ export function getLocalConfigPaths(options: LocalConfigDiscoveryOptions = {}): 
  * heavier optional integration when a project has no matching local config.
  */
 export function findLocalConfig(options: LocalConfigDiscoveryOptions = {}): string | null {
-  return getLocalConfigPaths(options).find(candidate => existsSync(candidate)) ?? null
+  return withoutMissingFiles(getLocalConfigPaths(options)).find(candidate => existsSync(candidate)) ?? null
 }
 
 /** Return whether a matching project-local config file exists. */
