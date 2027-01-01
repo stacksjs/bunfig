@@ -1,3 +1,17 @@
+[Compare changes](https://github.com/stacksjs/bunfig/compare/v0.15.22...v0.15.23)
+
+## ⚡ Performance Improvements
+
+- **log**: print bunfig's messages without a logging library ([cce97a0](https://github.com/stacksjs/bunfig/commit/cce97a0)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🔧 Chores
+
+- release v0.15.23 ([be670aa](https://github.com/stacksjs/bunfig/commit/be670aa)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/bunfig/compare/v0.15.21...v0.15.22)
 
 ## ⚡ Performance Improvements
