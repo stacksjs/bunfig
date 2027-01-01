@@ -1,3 +1,21 @@
+[Compare changes](https://github.com/stacksjs/bunfig/compare/v0.15.21...v0.15.22)
+
+## ⚡ Performance Improvements
+
+- **discovery**: list each folder once instead of trying every name ([d94d13c](https://github.com/stacksjs/bunfig/commit/d94d13c)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 💚 Continuous Integration
+
+- name the Pantry publish token PANTRY_TOKEN ([01a791c](https://github.com/stacksjs/bunfig/commit/01a791c)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🔧 Chores
+
+- release v0.15.22 ([d128fee](https://github.com/stacksjs/bunfig/commit/d128fee)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/bunfig/compare/v0.15.20...v0.15.21)
 
 ## 🐛 Bug Fixes
