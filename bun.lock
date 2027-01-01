@@ -24,9 +24,6 @@
       "bin": {
         "bunfig": "./dist/cli.js",
       },
-      "dependencies": {
-        "@stacksjs/clarity": "^0.3.24",
-      },
       "devDependencies": {
         "@stacksjs/clapp": "^0.2.0",
         "typescript": "^7.0.2",

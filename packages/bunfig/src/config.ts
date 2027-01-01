@@ -3,7 +3,6 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { homedir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import process from 'node:process'
-import { Logger } from '@stacksjs/clarity'
 import { globalCache } from './cache'
 import { getLocalConfigDirectories } from './discovery'
 // Bun macro: `getPackageVersion()` runs at compile time and inlines the
@@ -18,13 +17,10 @@ const version: string = getPackageVersion()
 import { ConfigLoadError, ConfigNotFoundError, ConfigValidationError, ErrorFactory } from './errors'
 import { EnvProcessor } from './services/env-processor'
 import { isMissingConfigPath } from './missing-path'
+import { log } from './log'
 import { ConfigFileLoader } from './services/file-loader'
 import { ConfigValidator } from './services/validator'
 import { deepMergeWithArrayStrategy } from './utils'
-
-const log = new Logger('bunfig', {
-  showTags: true,
-})
 
 type ConfigNames = string
 
